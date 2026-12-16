@@ -52,6 +52,15 @@ class ApiTest {
         mvc.perform(post("/api/analise").contentType("application/json").content(p.replace("Quanto falta?","<script>")))
             .andExpect(status().isBadRequest());
     }
+    @Test void tunelNaoExpoeInferencia() throws Exception {
+        var filtro=new Protecao("sim");
+        for(String rota:List.of("/api/analise","/api/cancelar","/api/estado")) {
+            var req=new org.springframework.mock.web.MockHttpServletRequest("POST",rota);
+            var res=new org.springframework.mock.web.MockHttpServletResponse();
+            filtro.doFilter(req,res,(a,b)->{throw new AssertionError("Rota privada encaminhada");});
+            assertThat(res.getStatus()).isEqualTo(403);
+        }
+    }
     @Test void limitePorVisitanteEMinuto() {
         var filtro=new Protecao("nao");
         for(int i=0;i<8;i++) assertThat(filtro.permitir("um","/api/analise",1)).isTrue();

@@ -19,6 +19,7 @@ services:
     network_mode: service:web
     environment:
       NUCLEO: /opt/privado
+      NUCLEO_PACOTE: "${NUCLEO_PACOTE:-}"
       CHAVE: "${CHAVE:-}"
       MODO: "${MODO:-hibrido}"
       NOMEMODELO: "${NOMEMODELO:-qwen2.5:0.5b}"

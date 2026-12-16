@@ -99,5 +99,5 @@ if __name__=="__main__":
         else:
             r=chamar("/api/analise",pedido("O que acontece se o desempenho aumentar 10%?"))
             assert "5.216,30" in r["resumo"] and len(r["ferramentas"])==6 and r["sugestao"]
-            assert r["modo"] in ("hibrido","experimental") and r["motor"].startswith("AXIOMA")
+            assert r["modo"] in ("hibrido","experimental") and r["motor"].startswith("Motor local")
             print("Análise confirmada por",r["motor"],r["tempoMs"],"ms")

@@ -58,6 +58,10 @@ class Protecao extends OncePerRequestFilter {
         res.setHeader("Permissions-Policy","camera=(), microphone=(), geolocation=()");
         String rota=req.getRequestURI();
         boolean post="POST".equals(req.getMethod()) && ROTAS.contains(rota);
+        // Mesmo que o modo legado de tunel seja ativado, nunca encaminhar inferencia.
+        if (tunel && Set.of("/api/analise","/api/cancelar","/api/estado").contains(rota)) {
+            rejeitar(res,403); return;
+        }
         if (!post && !(PUBLICO.contains(rota) && Set.of("GET","HEAD").contains(req.getMethod()))) {
             rejeitar(res,404); return;
         }

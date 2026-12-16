@@ -201,7 +201,7 @@ function estado(online, motor=''){
   conectado=online;
   $('estado').classList.toggle('online',online);
   $('estado').textContent=online?'Análise disponível':'Análise indisponível';
-  $('nomeAgente').textContent=motor.startsWith('AXIOMA')?'Feedback do AXIOMA':'Análise inteligente';
+  $('nomeAgente').textContent='Análise inteligente';
   $('origem').textContent=online?motor+' · Orquestração no servidor.':'Nenhum motor conectado.';
   $('latencia').textContent=online?'Motor e ferramentas':'Verificar disponibilidade';
   $('perguntar').hidden=!online;

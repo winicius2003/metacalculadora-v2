@@ -15,7 +15,7 @@ for f in raiz.rglob("*"):
     contagem+=1
     if f.is_symlink() or f.suffix in proibidos or "_" in f.name or f.name.startswith(".env"):
         falhas.append(str(f))
-    if secretos.search(f.read_bytes()) or any(p.lower() in {"axioma","mms","privado","research"} for p in f.parts):
+    if secretos.search(f.read_bytes()) or any(p.lower() in {"privado","research","laboratorio","modelos","nucleo"} for p in f.parts):
         falhas.append(str(f))
     if f.suffix==".sh":subprocess.run(["bash","-n",str(f)],check=True)
     if f.suffix==".py":compile(f.read_text(),str(f),"exec")

@@ -35,7 +35,7 @@ function resumoLocal(p) {
   const botao=criar('button',caixa,'Ajustar cenários','borda');
   botao.onclick=abrirSimulador;
   botao.style.marginTop='auto';
-  const link=criar('a',caixa,'Ver projeto e integração com AXIOMA ↗');
+  const link=criar('a',caixa,'Ver código-fonte do projeto ↗');
   link.href='https://github.com/winicius2003/metacalculadora-v2';
   link.style.cssText='text-align:center;font-size:12px;color:#5b5c62;text-underline-offset:3px';
 }

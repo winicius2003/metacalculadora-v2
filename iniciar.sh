@@ -2,6 +2,10 @@
 set -Eeuo pipefail
 cd -- "$(dirname -- "$0")"
 umask 077
+if [[ ${TUNEL:-nao} == sim && ${IA:-nao} == sim ]]; then
+  echo "A inferencia e privada. Nao e permitido iniciar IA em modo tunel." >&2
+  exit 1
+fi
 mkdir -p .execucao
 chmod 700 .execucao
 if [[ -s .execucao/java.pid ]]; then

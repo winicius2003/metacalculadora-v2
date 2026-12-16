@@ -65,9 +65,9 @@ class ModeloLocal implements ChatModel {
     static void conferir(String motor,String modo) {
         if (!Set.of("hibrido","experimental","alternativo").contains(modo)
             || !motor.matches("[a-zA-Z0-9 .+:·_-]{3,100}")
-            || (modo.equals("hibrido") && !motor.startsWith("AXIOMA + "))
-            || (modo.equals("experimental") && !motor.equals("AXIOMA experimental"))
-            || (modo.equals("alternativo") && motor.contains("AXIOMA"))) throw new Indisponivel();
+            || (modo.equals("hibrido") && !motor.startsWith("Motor local + "))
+            || (modo.equals("experimental") && !motor.equals("Motor local experimental"))
+            || (modo.equals("alternativo") && motor.contains("Motor local"))) throw new Indisponivel();
     }
 
     @Override public ChatResponse call(Prompt prompt) {
