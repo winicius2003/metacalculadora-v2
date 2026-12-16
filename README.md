@@ -1,5 +1,7 @@
 # MetaCalculadora 2.0
 
+[**Abrir a calculadora e testar os cenários**](https://winicius2003.github.io/metacalculadora-v2/) · [Ver a análise com IA local](docs/analise.png)
+
 Em 2024 eu trabalhava com vendas. Quando o mês estava perto de fechar, eu queria conseguir responder a duas perguntas sem refazer as contas toda hora. Quanto faltava para a meta? Quanto mudaria no resultado se um dos indicadores melhorasse?
 
 Foi daí que surgiu a [primeira MetaCalculadora](https://github.com/winicius2003/MetaCalculadora). Fiz uma ferramenta para mim e para os colegas que tinham a mesma dificuldade. Foi um dos projetos que me ajudaram na transição da área comercial para o desenvolvimento de software.
@@ -23,7 +25,7 @@ Esta é uma demonstração independente. Os dados, pesos e critérios de remuner
 
 ## O cálculo
 
-O formulário envia o período, três indicadores com pesos que somam 100%, o valor fixo, o bônus de referência e o teto. A API refaz as contas a cada requisição. O navegador cuida da interação e da apresentação.
+Na versão com servidor, o formulário envia o período, três indicadores com pesos que somam 100%, o valor fixo, o bônus de referência e o teto. A API refaz as contas a cada requisição. O navegador cuida da interação e da apresentação.
 
 | Medida | Regra |
 | --- | --- |
@@ -95,7 +97,13 @@ O modo `MODO=experimental` exige o diretório LABORATORIO e uma validação de i
 
 ## Demonstração pública
 
-A demonstração usa um endereço temporário do Cloudflare Tunnel. Não há endereço permanente neste repositório. Com o ambiente híbrido configurado e o cloudflared instalado, execute a partir do serviço parado.
+A [versão pública](https://winicius2003.github.io/metacalculadora-v2/) abre diretamente no navegador. Ela usa a mesma classe Calculadora.java da API, compilada com TeaVM. Os dados ficam na aba. O painel compara cenários e informa que a IA está indisponível nessa edição. A captura de análise acima foi feita na execução local com o modelo conectado.
+
+Em cada publicação, o GitHub Actions compara todas as propriedades dos resultados de 100 entradas sintéticas entre a JVM e o motor compilado, testa a interface e entrega somente os arquivos estáticos. Para reproduzir, rode `./verificar.sh`, depois `./demonstracao/gerar.sh` e sirva a pasta `demonstracao/target/site`.
+
+### Demonstração temporária com a IA
+
+O script do Cloudflare Tunnel é uma segunda opção para apresentar a integração completa. Na rede em que validei o projeto, o cliente não conseguiu resolver o endereço da Cloudflare. A demonstração com inferência foi validada localmente. Com o ambiente híbrido configurado e o cloudflared instalado, execute a partir do serviço parado.
 
 ```bash
 ./publicar-demo.sh

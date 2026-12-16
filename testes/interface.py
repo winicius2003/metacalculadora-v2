@@ -2,7 +2,7 @@
 import os
 from playwright.sync_api import sync_playwright, expect
 
-url="http://127.0.0.1:"+os.getenv("PORTA","8095")
+url=os.getenv("PAGINA","http://127.0.0.1:"+os.getenv("PORTA","8095"))
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=["--no-sandbox","--disable-dev-shm-usage"])
     page=browser.new_page(viewport={"width":1440,"height":920},locale="pt-BR", reduced_motion="reduce")
@@ -50,6 +50,9 @@ with sync_playwright() as pw:
         expect(page.locator("#aviso")).to_be_empty()
         page.locator("#dialogo").evaluate("el=>el.scrollTop=el.scrollHeight")
         page.screenshot(path="docs/analise.png",full_page=True)
+    elif os.getenv("PAGINA"):
+        expect(page.locator("#estado")).to_contain_text("indisponível")
+        expect(page.locator("#dialogo")).to_contain_text("5.216,30")
     else:
         expect(page.locator("#dialogo")).to_contain_text("indisponível")
     assert not erros,erros

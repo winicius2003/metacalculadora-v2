@@ -91,6 +91,11 @@ function entrada(){
     indicadores:nomes.map((_,i)=>Object.fromEntries(campos.map(k=>[k,Number($(k+i).value)]))), ...ajustes()};
 }
 async function api(rota,d,signal){
+  if(typeof painelLocal==='function'){
+    if(rota==='estado')return {disponivel:false,motor:''};
+    if(rota==='calculo')return painelLocal(d);
+    throw new Error('Análise indisponível nesta versão.');
+  }
   const res=await fetch('/api/'+rota,{method:d?'POST':'GET',signal,
     headers:d?{'Content-Type':'application/json'}:{},body:d?JSON.stringify(d):undefined});
   if(res.status===204)return;
@@ -204,6 +209,7 @@ function estado(online, motor=''){
 }
 function introducao(){
   $('dialogo').replaceChildren();
+  if(typeof resumoLocal==='function'){resumoLocal(painel);return;}
   if(!conectado){
     criar('p',$('dialogo'),'A análise inteligente está indisponível. Você pode continuar calculando e simulando cenários.');
     const retry=criar('button',$('dialogo'),'Verificar conexão','borda');
