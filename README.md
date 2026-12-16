@@ -101,17 +101,13 @@ A [versão pública](https://winicius2003.github.io/metacalculadora-v2/) abre di
 
 Em cada publicação, o GitHub Actions compara todas as propriedades dos resultados de 100 entradas sintéticas entre a JVM e o motor compilado, testa a interface e entrega somente os arquivos estáticos. Para reproduzir, rode `./verificar.sh`, depois `./demonstracao/gerar.sh` e sirva a pasta `demonstracao/target/site`.
 
-### Demonstração temporária com a IA
+### Limite de publicação
 
-O script do Cloudflare Tunnel é uma segunda opção para apresentar a integração completa. Na rede em que validei o projeto, o cliente não conseguiu resolver o endereço da Cloudflare. A demonstração com inferência foi validada localmente. Com o ambiente híbrido configurado e o cloudflared instalado, execute a partir do serviço parado.
+A inferência permanece privada. O script de túnel legado está desativado. A demonstração publicada aceita somente os arquivos estáticos explicitamente autorizados, sem pesos, código proprietário, chaves ou chamadas de rede para IA. Mantenha o núcleo e os modelos fora da árvore do repositório e use apenas dados fictícios.
 
-```bash
-./publicar-demo.sh
-```
+## Segurança e qualidade
 
-O script roda os testes, verifica os arquivos, sobe os serviços e faz uma consulta real. Só abre o túnel após a confirmação explícita no terminal. Confere a página, o cálculo, a análise e o bloqueio de rotas privadas antes de mostrar a URL. O computador precisa permanecer ligado e conectado. Ctrl+C encerra o túnel e os processos iniciados pelo script.
-
-Somente o Spring Boot recebe tráfego público. A ponte e o modelo escutam na interface local. A aplicação limita as análises a oito por IP por minuto e 36 no total por minuto, com uma execução e duas posições de espera. O prazo total é de 25 segundos. As chaves são geradas em memória durante a inicialização local. Para desligar a IA e manter o painel, use `IA=nao` na inicialização. Se a ponte ou o modelo parar durante o uso, os cálculos continuam disponíveis.
+O pipeline inclui análise estática com CodeQL, verificação de segredos com Gitleaks, revisão de dependências em pull requests, verificação do histórico acessível, relatório de cobertura JaCoCo e inspeção do artefato antes da publicação. O Dependabot está configurado para verificar atualizações. Consulte [Actions](https://github.com/winicius2003/metacalculadora-v2/actions) para os resultados de cada execução e [SECURITY.md](SECURITY.md) para o processo de relato. Não há alegação de cobertura ou auditoria aprovada sem o resultado correspondente.
 
 ## Testes e limites
 

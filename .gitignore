@@ -14,3 +14,26 @@ __pycache__/
 *.pem
 *.key
 privado/
+
+# Pesquisa e modelos devem ficar fora deste repositorio.
+**/axioma/
+**/mms/
+**/arapuku/
+**/laboratorio/
+**/research/
+**/privado/
+**/modelos/
+*.onnx
+*.pth
+*.bin
+*.ckpt
+*.pkl
+*.pickle
+*.zip
+*.tar
+*.tar.gz
+*.jks
+*.p12
+*.sqlite*
+*.parquet
+*.har
