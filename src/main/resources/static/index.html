@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MetaCalculadora 2.0 | Desempenho comercial</title>
+<link rel="icon" href="/marca.svg" type="image/svg+xml">
+<link rel="preload" href="/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/painel.css">
+<script defer src="/webjars/echarts/6.1.0/dist/echarts.min.js"></script>
+<script defer src="/painel.js"></script>
+</head>
+<body>
+<header><div class="limite topo">
+  <div class="marca"><img src="/marca.svg" width="39" height="39" alt="">MetaCalculadora <span>2.0</span></div>
+  <nav aria-label="Principal">
+    <button id="geral" aria-current="page"><i data-icone="grade"></i>Visão geral</button>
+    <button id="simular"><i data-icone="ajustes"></i>Simulador</button>
+  </nav>
+  <button id="ajuda"><i data-icone="duvida"></i><span>Como funciona</span></button>
+</div></header>
+<main class="limite">
+  <div class="titulo">
+    <div><h1>Desempenho do período</h1><p>Acompanhe suas metas e explore novos cenários.</p></div>
+    <button id="exemplo" class="borda"><i data-icone="voltar"></i>Carregar exemplo</button>
+  </div>
+  <div class="painel">
+    <form class="cartao config" id="formulario">
+      <div class="faixa"><h2><i data-icone="calculadora"></i>Seus indicadores</h2><button type="button" id="limpar" aria-label="Limpar valores" title="Limpar valores"><i data-icone="apagar"></i></button></div>
+      <div class="campos">
+        <div class="dupla">
+          <label>Dias realizados<span class="campo"><i data-icone="calendario"></i><input id="dias" required type="number" min="1" max="31"></span></label>
+          <label>Dias do período<span class="campo"><i data-icone="calendario"></i><input id="periodo" required type="number" min="1" max="31"></span></label>
+        </div>
+        <div class="tabela" id="indicadores">
+          <span>Indicador</span><span>Atual</span><span>Meta</span><span>Peso (%)</span>
+        </div>
+        <div class="pesos">Peso total <strong id="soma">100%</strong></div>
+        <div class="dupla">
+          <label>Remuneração fixa<span class="campo"><span>R$</span><input id="fixo" required type="number" step="0.01" min="0" max="9999999.99"></span></label>
+          <label>Bônus na meta<span class="campo"><span>R$</span><input id="bonus" required type="number" step="0.01" min="0" max="9999999.99"></span></label>
+        </div>
+        <details id="regra"><summary>Teto do bônus <span id="tetoTexto"></span><i data-icone="baixo"></i></summary>
+          <label>Limite sobre o bônus na meta (%)
+            <input id="teto" type="number" required step="0.01" min="100" max="300">
+          </label>
+        </details>
+        <p id="erro" role="alert"></p>
+        <button type="submit" id="calcular" class="escuro">Calcular resultado<i data-icone="seta"></i></button>
+      </div>
+    </form>
+    <div id="resultados">
+      <div class="metricas" aria-live="polite">
+        <article class="cartao destaque">
+          <h3><i data-icone="alvo"></i>Atingimento geral</h3>
+          <strong id="atingimento">…</strong>
+          <small id="distancia"></small>
+        </article>
+        <article class="cartao">
+          <h3><i data-icone="tendencia"></i>Projeção mensal</h3>
+          <strong id="projecao">…</strong>
+          <small id="estimativa"></small>
+        </article>
+        <article class="cartao">
+          <h3><i data-icone="carteira"></i>Remuneração</h3>
+          <strong id="remuneracao">…</strong>
+          <small>Fixo + bônus atual</small>
+        </article>
+        <article class="cartao">
+          <h3><i data-icone="moedas"></i>Bônus estimado</h3>
+          <strong id="variavel">…</strong>
+          <small id="legendaBonus"></small>
+        </article>
+      </div>
+      <div class="analises">
+        <section class="cartao grafico">
+          <h2><i data-icone="grafico"></i>Atingimento por indicador</h2>
+          <div class="abas" role="group" aria-label="Valores do gráfico">
+            <button aria-pressed="true" data-vista="percentual">Atual</button>
+            <button aria-pressed="false" data-vista="projetado">Projeção</button>
+            <button aria-pressed="false" data-vista="impactoReais">Impacto de +10%</button>
+          </div>
+          <div id="barras" role="img" aria-label="Atingimento por indicador"></div>
+          <p id="legenda"></p>
+          <div class="rodapeGrafico">
+            <span class="icone"><i data-icone="lampada"></i></span>
+            <div><b id="oportunidade"></b><p id="detalhe"></p></div>
+          </div>
+        </section>
+        <section class="cartao agente">
+          <div class="robo">
+            <svg viewBox="0 0 75 67" width="60" height="54" aria-hidden="true">
+              <g stroke="#1b1b1b" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M33 18V9"/><circle cx="33" cy="6" r="4" fill="#ffda21"/>
+                <rect x="2" y="31" width="63" height="19" rx="8" fill="#ffc914"/>
+                <rect x="8" y="17" width="51" height="44" rx="19" fill="#ffdf28"/>
+                <rect x="14" y="24" width="39" height="29" rx="13" fill="#202022"/>
+                <path d="M22 38q3-7 6 0m11 0q3-7 6 0m-15 5q3.5 4 7 0" fill="none" stroke="white"/>
+              </g>
+              <path fill="#f5be00" d="M64 7q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9M54 0q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5"/>
+            </svg>
+            <div><h2 id="nomeAgente">Análise inteligente</h2><span class="estado" id="estado">Verificando conexão</span></div>
+          </div>
+          <div class="dialogo" id="dialogo" aria-live="polite"></div>
+          <div id="atalhos">
+            <button>Quanto falta para a meta?</button><button>E se eu crescer 10%?</button>
+            <button>Onde posso melhorar?</button><button>Comparar cenários</button>
+          </div>
+          <form id="perguntar"><input id="pergunta" maxlength="180" required autocomplete="off" placeholder="Pergunte sobre seus resultados" aria-label="Pergunta sobre os indicadores">
+            <button id="enviar" aria-label="Enviar pergunta"><i data-icone="enviar"></i></button>
+          </form>
+          <details id="tecnico"><summary><i data-icone="pulso"></i><span id="latencia">Detalhes da análise</span><i data-icone="baixo"></i></summary><div id="origem"></div></details>
+        </section>
+      </div>
+    </div>
+  </div>
+  <footer><i data-icone="escudo"></i>Projeto independente com dados e regras ilustrativos. Use apenas valores fictícios.</footer>
+  <output id="aviso" role="status"></output>
+</main>
+<dialog id="cenarios" aria-labelledby="tituloSimulador">
+  <div class="cabecalho"><h2 id="tituloSimulador"><i data-icone="ajustes"></i>Simulador de cenários</h2><button data-fechar aria-label="Fechar simulador"><i data-icone="fechar"></i></button></div>
+  <p>Altere o desempenho atual e compare o efeito na remuneração. Os pesos, as metas e o teto ficam iguais.</p>
+  <div class="dupla" id="variacoes"></div>
+  <div id="comparacao" role="status"></div>
+  <button class="escuro" data-fechar>Voltar ao painel<i data-icone="seta"></i></button>
+</dialog>
+<dialog id="guia" aria-labelledby="tituloGuia">
+  <div class="cabecalho"><h2 id="tituloGuia">Como funciona</h2><button data-fechar aria-label="Fechar ajuda"><i data-icone="fechar"></i></button></div>
+  <p>Use o exemplo ou preencha três indicadores com valores fictícios. Escolha um período de 1 a 31 dias e distribua 100% dos pesos entre eles.</p>
+  <h3>Metas e projeções</h3>
+  <p>Dividimos o realizado de cada indicador por sua meta e somamos as contribuições ponderadas. A projeção mantém o ritmo diário até o último dia. O gráfico de impacto aplica 10% de aumento em um indicador por vez.</p>
+  <h3>Remuneração ilustrativa</h3>
+  <p>O atingimento multiplica o bônus, respeitando o teto escolhido. Somamos o valor ao fixo. Por exemplo, 80% de um bônus de R$ 1.000 acrescenta R$ 800. Os cálculos usam a precisão original antes do arredondamento.</p>
+  <h3>Análise inteligente</h3>
+  <p>O servidor calcula os resultados e escolhe as ferramentas. Quando há um modelo disponível, ele seleciona uma recomendação entre opções válidas. Confira o motor e as ferramentas em cada resposta. Os dados da conversa ficam apenas nesta página e são limpos ao recalcular.</p>
+  <h3>Sobre o projeto</h3>
+  <p>Criei a primeira MetaCalculadora em 2024, quando trabalhava com vendas. Hoje, como engenheiro de software, revisitei aquele problema com uma arquitetura nova. As regras desta demonstração são fictícias.</p>
+  <p><b>João Winícius de Oliveira Souza</b></p>
+</dialog>
+</body>
+</html>

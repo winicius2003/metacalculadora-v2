@@ -1,0 +1,10 @@
+{
+  "dias": 21, "periodo": 30, "fixo": 3200, "bonus": 2000, "teto": 150,
+  "indicadores": [
+    {"atual": 960, "meta": 1000, "peso": 40},
+    {"atual": 600, "meta": 800, "peso": 35},
+    {"atual": 540, "meta": 500, "peso": 25}
+  ],
+  "primeiro": {"percentual": 10, "indice": -1},
+  "segundo": {"percentual": 20, "indice": 1}
+}

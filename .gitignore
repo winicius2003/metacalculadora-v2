@@ -1,0 +1,16 @@
+target/
+.execucao/
+.env*
+*.log
+*.db
+*.gguf
+*.npz
+*.pt
+*.safetensors
+*.pyc
+__pycache__/
+.idea/
+.vscode/
+*.pem
+*.key
+privado/

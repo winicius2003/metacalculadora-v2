@@ -1,0 +1,57 @@
+"""Teste de navegador contra a instância local. Playwright é opcional fora do desenvolvimento."""
+import os
+from playwright.sync_api import sync_playwright, expect
+
+url="http://127.0.0.1:"+os.getenv("PORTA","8095")
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM"),args=["--no-sandbox","--disable-dev-shm-usage"])
+    page=browser.new_page(viewport={"width":1440,"height":920},locale="pt-BR", reduced_motion="reduce")
+    erros=[]
+    page.on("pageerror",lambda e:erros.append(str(e)))
+    page.goto(url,wait_until="networkidle")
+    print(page.title(),page.locator("#estado").inner_text(),erros,flush=True)
+    page.screenshot(path="docs/painel.png",full_page=True)
+    expect(page.locator("#atingimento")).to_have_text("91,65%")
+    expect(page.locator("#barras svg")).to_be_visible()
+    for w in [1440,1280,1211,1080,1024,768,680,390,360,320]:
+        page.set_viewport_size({"width":w,"height":870})
+        page.wait_for_timeout(120)
+        falhas=page.evaluate("""()=> [...document.querySelectorAll('body,article,.grafico,.abas,.config,.agente,.dupla,.tabela,.metricas')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>[e.className,e.scrollWidth,e.clientWidth])""")
+        assert not falhas,(w,falhas)
+        if w==390:page.screenshot(path="docs/celular.png",full_page=True)
+        assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width":1366,"height":875})
+    page.locator('[data-vista="projetado"]').click()
+    expect(page.locator("#barras")).to_have_attribute("aria-label","Indicador A 137,14%, Indicador B 107,14%, Indicador C 154,29%")
+    page.locator('[data-vista="impactoReais"]').click()
+    assert '76,80' in page.locator("#barras").get_attribute('aria-label')
+    page.locator('[data-vista="percentual"]').click()
+    page.locator("#simular").click()
+    expect(page.locator("#comparacao")).to_contain_text("78,30")
+    page.locator("#primeiroFaixa").fill("-20")
+    expect(page.locator("#comparacao")).to_contain_text("Cenário 2")
+    page.screenshot(path="docs/cenarios.png",full_page=True)
+    page.keyboard.press("Escape")
+    page.locator("#peso0").fill("52")
+    page.locator("#calcular").click()
+    expect(page.locator("#erro")).to_contain_text("100%")
+    page.locator("#peso0").fill("40")
+    page.locator("#atual0").fill("1200")
+    page.locator("#calcular").click()
+    expect(page.locator("#atingimento")).to_have_text("101,25%")
+    page.locator("#exemplo").click()
+    expect(page.locator("#atingimento")).to_have_text("91,65%")
+    if page.locator("#estado").inner_text()=="Análise disponível":
+        page.get_by_text("E se eu crescer 10%?").click()
+        expect(page.locator("#latencia")).to_contain_text("6 ferramentas",timeout=30000)
+        expect(page.locator("#dialogo")).to_contain_text("5.216,30")
+        print(page.locator("#latencia").text_content())
+        page.locator("#tecnico summary").click()
+        expect(page.locator("#aviso")).to_be_empty()
+        page.locator("#dialogo").evaluate("el=>el.scrollTop=el.scrollHeight")
+        page.screenshot(path="docs/analise.png",full_page=True)
+    else:
+        expect(page.locator("#dialogo")).to_contain_text("indisponível")
+    assert not erros,erros
+    browser.close()
+    print("Navegação, gráficos, cálculos e cenários verificados.")

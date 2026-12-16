@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: MetaCalculadora
+  version: 2.0.0
+  description: Regras ilustrativas. Use somente dados fictícios.
+servers:
+  - url: http://127.0.0.1:8095
+paths:
+  /api/calculo:
+    post:
+      operationId: calcular
+      summary: Calcula indicadores, projeção, sensibilidade e cenários
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Entrada'}
+      responses:
+        '200':
+          description: Resultados calculados pelo servidor
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Painel'}
+        default: {$ref: '#/components/responses/Erro'}
+  /api/estado:
+    get:
+      operationId: estado
+      summary: Informa se uma inferência foi validada
+      responses:
+        '200':
+          description: Disponibilidade e origem do modelo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [disponivel, motor, modo]
+                properties:
+                  disponivel: {type: boolean}
+                  motor: {type: string}
+                  modo: {type: string, enum: [hibrido, experimental, alternativo, indisponivel, desativado]}
+        default: {$ref: '#/components/responses/Erro'}
+  /api/analise:
+    post:
+      operationId: analisar
+      summary: Seleciona uma recomendação vinculada ao cálculo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id, pergunta, entrada]
+              properties:
+                id: {type: string, format: uuid}
+                pergunta: {type: string, minLength: 1, maxLength: 180, example: "Quanto falta para atingir minha meta?"}
+                entrada: {$ref: '#/components/schemas/Entrada'}
+      responses:
+        '200':
+          description: Análise do último conjunto de indicadores
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [resumo, sugestao, motor, modo, rota, acao, tempoMs, ferramentas]
+                properties:
+                  resumo: {type: string}
+                  sugestao: {type: string}
+                  motor: {type: string}
+                  modo: {type: string, enum: [experimental, hibrido, alternativo]}
+                  rota: {type: string, enum: [chat, reason, specialist, direta]}
+                  acao: {type: string}
+                  tempoMs: {type: integer, minimum: 0}
+                  ferramentas: {type: array, items: {type: string}, maxItems: 6}
+        '429': {$ref: '#/components/responses/Erro'}
+        '503': {$ref: '#/components/responses/Erro'}
+        default: {$ref: '#/components/responses/Erro'}
+  /api/cancelar:
+    post:
+      operationId: cancelar
+      summary: Interrompe uma solicitação do visitante
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [id]
+              properties:
+                id: {type: string, format: uuid}
+      responses:
+        '204': {description: Recebido sem revelar a existência da solicitação}
+        default: {$ref: '#/components/responses/Erro'}
+components:
+  responses:
+    Erro:
+      description: Entrada recusada, limite excedido ou modelo indisponível
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              erro: {type: string}
+  schemas:
+    Entrada:
+      type: object
+      additionalProperties: false
+      required: [dias, periodo, fixo, bonus, teto, indicadores, primeiro, segundo]
+      properties:
+        dias: {type: integer, minimum: 1, maximum: 31, description: Não pode superar o período}
+        periodo: {type: integer, minimum: 1, maximum: 31}
+        fixo: {type: number, minimum: 0, maximum: 9999999.99, multipleOf: 0.01}
+        bonus: {type: number, minimum: 0, maximum: 9999999.99, multipleOf: 0.01}
+        teto: {type: number, minimum: 100, maximum: 300, multipleOf: 0.01}
+        indicadores:
+          type: array
+          minItems: 3
+          maxItems: 3
+          description: A soma dos pesos deve ser 100
+          items:
+            type: object
+            additionalProperties: false
+            required: [atual, meta, peso]
+            properties:
+              atual: {type: number, minimum: 0, maximum: 99999999.99, multipleOf: 0.01}
+              meta: {type: number, minimum: 0.01, maximum: 99999999.99, multipleOf: 0.01}
+              peso: {type: number, minimum: 0.01, maximum: 100, multipleOf: 0.01}
+        primeiro: {$ref: '#/components/schemas/Ajuste'}
+        segundo: {$ref: '#/components/schemas/Ajuste'}
+    Ajuste:
+      type: object
+      additionalProperties: false
+      required: [percentual, indice]
+      properties:
+        percentual: {type: number, minimum: -100, maximum: 200, multipleOf: 0.01}
+        indice: {type: integer, enum: [-1, 0, 1, 2], description: 'Todos (-1) ou A (0), B (1), C (2)'}
+    Total:
+      type: object
+      required: [percentual, variavel, remuneracao]
+      properties:
+        percentual: {type: number}
+        variavel: {type: number}
+        remuneracao: {type: number}
+    Painel:
+      type: object
+      required: [atual, projecao, primeiro, segundo, comparacao, linhas, melhoria, prioridade]
+      properties:
+        atual: {$ref: '#/components/schemas/Total'}
+        projecao: {$ref: '#/components/schemas/Total'}
+        primeiro: {$ref: '#/components/schemas/Total'}
+        segundo: {$ref: '#/components/schemas/Total'}
+        comparacao:
+          type: object
+          properties:
+            melhor: {type: string, enum: [Cenário 1, Cenário 2, Empate]}
+            diferenca: {type: number}
+        linhas:
+          type: array
+          items:
+            type: object
+            properties:
+              nome: {type: string}
+              percentual: {type: number}
+              projetado: {type: number}
+              falta: {type: number}
+              lacuna: {type: number}
+              porDia: {type: number, nullable: true}
+              impactoPontos: {type: number}
+              impactoReais: {type: number}
+        melhoria:
+          type: object
+          properties:
+            pontos: {type: number}
+            aumento: {type: number, nullable: true}
+            diasRestantes: {type: integer}
+        prioridade: {type: string, nullable: true}

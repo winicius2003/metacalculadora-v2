@@ -1,0 +1,27 @@
+name: Verificar
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: ./verificar.sh
+      - run: docker compose --profile ia config --quiet
+      - name: Conferir painel sem modelo
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install chromium --only-shell
+          ./iniciar.sh --pronto
+          trap './parar.sh' EXIT
+          python3 -B testes/validar.py
+          python3 -B testes/interface.py
