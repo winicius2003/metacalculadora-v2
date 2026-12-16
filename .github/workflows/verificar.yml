@@ -18,6 +18,17 @@ jobs:
           GITLEAKS_ENABLE_COMMENTS: 'false'
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
           GITLEAKS_ENABLE_SUMMARY: 'false'
+          GITLEAKS_VERSION: '8.24.3'
+      - name: Verificar segredos no historico acessivel
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          if ! /tmp/gitleaks-8.24.3/gitleaks git --redact=100 --log-opts='--all' --no-banner --exit-code 1 . >"$log" 2>&1; then
+            echo 'Varredura integral falhou ou detectou segredo. Investigue localmente.' >&2
+            exit 1
+          fi
+          echo 'Varredura de segredos concluida no historico acessivel.'
   codeql:
     strategy:
       fail-fast: false
