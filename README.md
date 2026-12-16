@@ -107,7 +107,7 @@ A inferência permanece privada. O script de túnel legado está desativado. A d
 
 ## Segurança e qualidade
 
-O pipeline inclui análise estática com CodeQL, verificação de segredos com Gitleaks, revisão de dependências em pull requests, verificação do histórico acessível, relatório de cobertura JaCoCo e inspeção do artefato antes da publicação. O Dependabot está configurado para verificar atualizações. Consulte [Actions](https://github.com/winicius2003/metacalculadora-v2/actions) para os resultados de cada execução e [SECURITY.md](SECURITY.md) para o processo de relato. Não há alegação de cobertura ou auditoria aprovada sem o resultado correspondente.
+O pipeline inclui análise estática com CodeQL, verificação de segredos com Gitleaks, revisão de dependências em pull requests, verificação do histórico acessível, relatório de cobertura JaCoCo e inspeção do artefato antes da publicação. O Dependabot está configurado para verificar atualizações. O relatório de cobertura e o inventário CycloneDX (SBOM) ficam nos artefatos de qualidade do CI, não no site. Um workflow complementar verifica a imagem pública com Trivy e mede desempenho e acessibilidade com Lighthouse; suas metas são avisos até que exista uma linha de base. Consulte [Actions](https://github.com/winicius2003/metacalculadora-v2/actions) para os resultados de cada execução e [SECURITY.md](SECURITY.md) para o processo de relato. Não há alegação de cobertura ou auditoria aprovada sem o resultado correspondente.
 
 ## Testes e limites
 

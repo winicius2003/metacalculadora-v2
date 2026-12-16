@@ -19,6 +19,18 @@ jobs:
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
           GITLEAKS_ENABLE_SUMMARY: 'false'
   codeql:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: java-kotlin
+            mode: manual
+          - language: javascript-typescript
+            mode: none
+          - language: python
+            mode: none
+          - language: actions
+            mode: none
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -35,9 +47,10 @@ jobs:
           java-version: '21'
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
-          languages: java-kotlin, javascript-typescript, python, actions
-          build-mode: manual
-      - run: mvn -B -ntp -DskipTests package
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.mode }}
+      - if: matrix.mode == 'manual'
+        run: mvn -B -ntp -DskipTests package
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
   dependencias:
     if: github.event_name == 'pull_request'
@@ -63,10 +76,21 @@ jobs:
           java-version: '21'
           cache: maven
       - run: ./verificar.sh
+      - name: Inventario de dependencias
+        run: mvn -B -ntp org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeBom
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: qualidade-java
+          path: |
+            target/site/jacoco/
+            target/bom.json
+            target/bom.xml
+          if-no-files-found: error
+          retention-days: 7
       - run: docker compose --profile ia config --quiet
       - name: Conferir painel sem modelo
         run: |
-          python3 -m pip install playwright==1.52.0
+          python3 -m pip install playwright==1.66.0
           python3 -m playwright install chromium --only-shell
           ./iniciar.sh --pronto
           trap './parar.sh' EXIT
