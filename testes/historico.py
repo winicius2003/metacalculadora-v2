@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 dados = subprocess.check_output(["git", "log", "--all", "--format=", "--name-only", "-z"])
-privados = {"axioma", "mms", "arapuku", "laboratorio", "research", "privado", "modelos"}
+privados = {"nucleo", "laboratorio", "research", "privado", "modelos"}
 extensoes = {".gguf", ".safetensors", ".npz", ".pt", ".pth", ".onnx", ".ckpt",
              ".pkl", ".pickle", ".db", ".sqlite", ".sqlite3", ".pem", ".key",
              ".p12", ".jks", ".bin", ".zip", ".tar", ".gz", ".har", ".parquet"}

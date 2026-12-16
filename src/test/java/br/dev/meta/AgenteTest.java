@@ -21,7 +21,7 @@ class AgenteTest {
     }
     @Test void usaFerramentasReaisComModeloSimulado() {
         when(simulado.call(any(Prompt.class))).thenReturn(resposta("""
-            {"motor":"AXIOMA + llama.cpp · teste","modo":"hibrido","rota":"reason","acao":"simular"}
+            {"motor":"Motor local + llama.cpp · teste","modo":"hibrido","rota":"reason","acao":"simular"}
             """));
         var r=agente.analisar(pedido("E se eu crescer 10%?"));
         assertThat(r.ferramentas()).hasSize(6);
@@ -36,8 +36,8 @@ class AgenteTest {
     }
     @Test void bloqueiaNumerosEComandosDoModelo() {
         for(String resposta:List.of("Pague 999 reais","{}",
-            "{\"modo\":\"hibrido\",\"motor\":\"AXIOMA + teste\",\"rota\":\"chat\",\"acao\":\"shell\"}",
-            "{\"modo\":\"hibrido\",\"motor\":\"AXIOMA + teste\",\"rota\":\"chat\",\"acao\":\"foco\",\"valor\":999}")) {
+            "{\"modo\":\"hibrido\",\"motor\":\"Motor local + teste\",\"rota\":\"chat\",\"acao\":\"shell\"}",
+            "{\"modo\":\"hibrido\",\"motor\":\"Motor local + teste\",\"rota\":\"chat\",\"acao\":\"foco\",\"valor\":999}")) {
             when(simulado.call(any(Prompt.class))).thenReturn(resposta(resposta));
             assertThatThrownBy(()->agente.analisar(pedido("Quanto falta?"))).isInstanceOf(Indisponivel.class);
         }

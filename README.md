@@ -1,6 +1,6 @@
 # MetaCalculadora 2.0
 
-[**Abrir a calculadora e testar os cenários**](https://winicius2003.github.io/metacalculadora-v2/) · [Ver a análise com IA local](docs/analise.png)
+[**Abrir a calculadora e testar os cenários**](https://winicius2003.github.io/metacalculadora-v2/)
 
 Em 2024 eu trabalhava com vendas. Quando o mês estava perto de fechar, eu queria conseguir responder a duas perguntas sem refazer as contas toda hora. Quanto faltava para a meta? Quanto mudaria no resultado se um dos indicadores melhorasse?
 
@@ -19,7 +19,7 @@ A página abre com dados fictícios, sem cadastro. Clique em **Carregar exemplo*
 3. Abra o **Simulador**. Aumentar todos os indicadores em 10% resulta em R$ 5.216,30. Aumentar apenas B em 20% resulta em R$ 5.138,00.
 4. Com o modelo conectado, pergunte “Quanto falta para a meta?” ou “E se o indicador B crescer 10%?”. Abaixo da resposta ficam o motor, a duração e as ferramentas usadas.
 
-[Comparação de cenários](docs/cenarios.png) · [Versão para celular](docs/celular.png) · [Análise com inferência local](docs/analise.png)
+[Comparação de cenários](docs/cenarios.png) · [Versão para celular](docs/celular.png)
 
 Esta é uma demonstração independente. Os dados, pesos e critérios de remuneração são ilustrativos. Use apenas valores fictícios.
 
@@ -56,7 +56,7 @@ O agente em Java identifica a intenção da pergunta, valida a variação inform
 | simulateScenario | Resultado de uma hipótese |
 | compareScenarios | Diferença monetária entre duas hipóteses |
 
-O adaptador implementa ChatModel do Spring AI 1.1.8 e chama uma ponte Python autenticada. No modo híbrido o AXIOMA recebe um objetivo normalizado e um contexto temporário com os resultados. O Qwen executado pelo llama.cpp escolhe uma ação em JSON entre as opções válidas para aquele caso. A aplicação confere a estrutura e monta a resposta com os valores do cálculo.
+O adaptador implementa ChatModel do Spring AI 1.1.8 e chama uma ponte Python autenticada. No modo híbrido o motor local privado recebe um objetivo normalizado e um contexto temporário com os resultados. O Qwen executado pelo llama.cpp escolhe uma ação em JSON entre as opções válidas para aquele caso. A aplicação confere a estrutura e monta a resposta com os valores do cálculo.
 
 Preferi restringir o papel do modelo. Ele pode recomendar acompanhar o ritmo diário ou concentrar esforço na maior lacuna. Uma resposta com campos extras, valores monetários ou ações desconhecidas é rejeitada. O backend orquestra as ferramentas. Não há chamada nativa de ferramentas pelo modelo nem geração livre de recomendações financeiras.
 
@@ -79,10 +79,11 @@ ollama pull qwen2.5:0.5b
 IA=sim MODO=alternativo SERVICO=ollama ./iniciar.sh
 ```
 
-Quem tem acesso ao AXIOMA pode usar a configuração híbrida que testei. A variável NUCLEO aponta para o diretório que contém o pacote Python axioma. O executável e o modelo ficam fora do projeto.
+A integração híbrida é privada. As variáveis NUCLEO e NUCLEO_PACOTE são configuradas exclusivamente no ambiente local; o executável, o núcleo e os modelos ficam fora do projeto.
 
 ```bash
-export NUCLEO="$HOME/privado/arapuku"
+export NUCLEO="$HOME/privado/nucleo"
+# Configure NUCLEO_PACOTE no ambiente privado.
 export LLAMA="$HOME/bin/llama-server"
 export MODELO="$HOME/modelos/qwen.gguf"
 export NOMEMODELO=qwen2.5-0.5b-instruct
@@ -97,13 +98,13 @@ O modo `MODO=experimental` exige o diretório LABORATORIO e uma validação de i
 
 ## Demonstração pública
 
-A [versão pública](https://winicius2003.github.io/metacalculadora-v2/) abre diretamente no navegador. Ela usa a mesma classe Calculadora.java da API, compilada com TeaVM. Os dados ficam na aba. O painel compara cenários e informa que a IA está indisponível nessa edição. A captura de análise acima foi feita na execução local com o modelo conectado.
+A [versão pública](https://winicius2003.github.io/metacalculadora-v2/) abre diretamente no navegador. Ela usa a mesma classe Calculadora.java da API, compilada com TeaVM. Os dados ficam na aba. O painel compara cenários e informa que a IA está indisponível nessa edição. A inferência é mantida em ambiente privado.
 
 Em cada publicação, o GitHub Actions compara todas as propriedades dos resultados de 100 entradas sintéticas entre a JVM e o motor compilado, testa a interface e entrega somente os arquivos estáticos. Para reproduzir, rode `./verificar.sh`, depois `./demonstracao/gerar.sh` e sirva a pasta `demonstracao/target/site`.
 
 ### Limite de publicação
 
-A inferência permanece privada. O script de túnel legado está desativado. A demonstração publicada aceita somente os arquivos estáticos explicitamente autorizados, sem pesos, código proprietário, chaves ou chamadas de rede para IA. Mantenha o núcleo e os modelos fora da árvore do repositório e use apenas dados fictícios.
+A demonstração pública é exclusivamente estática. A integração de IA permanece local e privada, sem exposição por túnel.
 
 ## Segurança e qualidade
 
@@ -118,7 +119,7 @@ O pipeline inclui análise estática com CodeQL, verificação de segredos com G
 | Java | 19 testes aprovados de cálculo, API, validação, limite, fila e cancelamento |
 | Python | 4 testes de contrato, isolamento e autorização de contingência |
 | Chromium | Dez larguras entre 320 e 1.440 px, gráficos, edição, simulação e chat |
-| AXIOMA com Qwen e llama.cpp | Cinco perguntas reais com resultados conferidos contra o cálculo |
+| Motor local com Qwen e llama.cpp | Cinco perguntas reais com resultados conferidos contra o cálculo |
 | Qwen direto pelo llama.cpp | As mesmas cinco consultas passaram no modo alternativo, com mediana de 979 ms |
 | Queda do modelo | Análise indisponível e cálculo preservado |
 | Docker Compose | Configurações validadas. Imagens ainda sem execução nesta máquina |
@@ -132,7 +133,8 @@ Para repetir a medição, rode `./verificar.sh --completo` com um modelo ativo. 
 `docker compose up --build` inicia a calculadora sem IA. O perfil opcional `ia` inclui a ponte e o Ollama. Os três serviços dividem a rede do contêiner web. Somente a porta do Spring Boot é publicada em loopback.
 
 ```bash
-export NUCLEO="$HOME/privado/arapuku"
+export NUCLEO="$HOME/privado/nucleo"
+# Configure NUCLEO_PACOTE no ambiente privado.
 export CHAVE=$(openssl rand -hex 32)
 export MODO=hibrido IA=sim NOMEMODELO=qwen2.5:0.5b
 docker compose --profile ia up --build -d

@@ -49,7 +49,8 @@ with sync_playwright() as pw:
         page.locator("#tecnico summary").click()
         expect(page.locator("#aviso")).to_be_empty()
         page.locator("#dialogo").evaluate("el=>el.scrollTop=el.scrollHeight")
-        page.screenshot(path="docs/analise.png",full_page=True)
+        os.makedirs(".execucao", mode=0o700, exist_ok=True)
+        page.screenshot(path=".execucao/analise.png",full_page=True)
     elif os.getenv("PAGINA"):
         expect(page.locator("#estado")).to_contain_text("indisponível")
         expect(page.locator("#dialogo")).to_contain_text("5.216,30")

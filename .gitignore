@@ -16,9 +16,6 @@ __pycache__/
 privado/
 
 # Pesquisa e modelos devem ficar fora deste repositorio.
-**/axioma/
-**/mms/
-**/arapuku/
 **/laboratorio/
 **/research/
 **/privado/
@@ -37,3 +34,4 @@ privado/
 *.sqlite*
 *.parquet
 *.har
+**/nucleo/

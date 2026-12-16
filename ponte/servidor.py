@@ -1,5 +1,6 @@
 """Adaptador privado. Não importa o desktop nem persiste o contexto do visitante."""
 import hmac
+import importlib
 import http.client
 import json
 import os
@@ -18,8 +19,11 @@ if len(CHAVE) < 32 or MODO not in ("hibrido", "alternativo", "experimental") or 
     raise SystemExit("Configuração inválida.")
 if os.getenv("NUCLEO") and MODO != "alternativo":
     sys.path.insert(0, os.environ["NUCLEO"])
-    from axioma.core import Core
-    from axioma.model import Cancelled
+    pacote = os.environ.get("NUCLEO_PACOTE", "")
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*", pacote):
+        raise SystemExit("Configure NUCLEO_PACOTE apenas no ambiente privado.")
+    Core = importlib.import_module(pacote + ".core").Core
+    Cancelled = importlib.import_module(pacote + ".model").Cancelled
 else:
     Core = None
     Cancelled = InterruptedError
@@ -131,7 +135,7 @@ class Local:
 
 
 class Experimental:
-    name = "AXIOMA experimental"
+    name = "Motor local experimental"
 
     def __init__(self, opcoes):
         self.opcoes = opcoes
@@ -174,7 +178,7 @@ def inferir(dados, cancel, modo):
         if resultado.status != "completed" or resultado.model_calls != 1:
             raise RuntimeError()
         texto, rota = resultado.answer, resultado.route
-        nome = "AXIOMA + " + nome if modo == "hibrido" else modelo.name
+        nome = "Motor local + " + nome if modo == "hibrido" else modelo.name
     if cancel.is_set():
         raise Cancelled()
     return dict(motor=nome, modo=modo, rota=rota, acao=validar(texto, opcoes))
